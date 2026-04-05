@@ -1,13 +1,10 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tarckfit/widgets/step_template.dart';
-import '../../data/prefs_hive_service.dart'; // HiveService2
+import 'package:tarckfit/data/prefs_hive_service.dart';
 
-const Color themeColor = Color(0xFF7F27FF);
+const Color themeColor = Color(0xFF03A9F4); // Flutter Light Blue
+const Color lightThemeColor = Color(0xFFE1F5FE);
 
 class OnboardingFlow extends StatefulWidget {
   const OnboardingFlow({super.key});
@@ -17,534 +14,258 @@ class OnboardingFlow extends StatefulWidget {
 }
 
 class _OnboardingFlowState extends State<OnboardingFlow> {
-  int currentStep = 0;
+  final PageController _pageController = PageController();
+  int _currentStep = 0;
 
-  final List<Widget> steps = [];
+  // Data state
+  int _selectedAge = 25;
+  int _selectedWeight = 70;
+  String _weightUnit = "Kg";
+  int _selectedHeight = 170;
+  String _heightUnit = "Cm";
+  String _selectedActivity = "Sedentary";
+  int _selectedGoal = 6000;
 
-  // Store user selections
-  String? lifestyle;
-  int age = 28;
-  int weight = 76;
-  String weightUnit = 'kg';
-  int height = 185;
-  String heightUnit = 'cm';
-  int stepGoal = 6000;
-
-  @override
-  void initState() {
-    super.initState();
-    steps.addAll([
-      Lifestyle(onSelect: (val) => lifestyle = val),
-      AgeStep(onSelect: (val) => age = val),
-      HeightStep(
-        onSelect: (val, unit) {
-          height = val;
-          heightUnit = unit;
-        },
-      ),
-      WeightStep(
-        onSelect: (val, unit) {
-          weight = val;
-          weightUnit = unit;
-        },
-      ),
-      StepGoalStep(onSelect: (val) => stepGoal = val),
-    ]);
-  }
-
-  void nextStep() {
-    if (currentStep < steps.length - 1) {
-      setState(() => currentStep++);
-    }
-  }
-
-  void prevStep() {
-    if (currentStep > 0) {
-      setState(() => currentStep--);
-    }
-  }
-
-  Future<void> _saveDataAndFinish() async {
-    try {
-      // ✅ Save locally to Hive
-      if (lifestyle != null) await HiveService2.setPreference('lifestyle', lifestyle);
-      await HiveService2.setPreference('age', age);
-      await HiveService2.setPreference('weight', weight);
-      await HiveService2.setPreference('weightUnit', weightUnit);
-      await HiveService2.setPreference('height', height);
-      await HiveService2.setPreference('heightUnit', heightUnit);
-      await HiveService2.setPreference('stepGoal', stepGoal);
-
-      // ✅ Get current user ID (you must be logged in)
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        debugPrint("⚠️ No logged-in user found. Cannot save to Firestore.");
-        return;
-      }
-
-      // ✅ Save to Firestore
-      final userData = {
-        'lifestyle': lifestyle ?? '',
-        'age': age,
-        'weight': weight,
-        'weightUnit': weightUnit,
-        'height': height,
-        'heightUnit': heightUnit,
-        'stepGoal': stepGoal,
-        'timestamp': FieldValue.serverTimestamp(),
-      };
-
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .set(userData, SetOptions(merge: true));
-
-      debugPrint("✅ User onboarding data saved to Firestore and Hive.");
-
-      if (mounted) {
-        context.goNamed("apphome");
-      }
-    } catch (e, st) {
-      debugPrint("❌ Error saving onboarding data: $e\n$st");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to save data. Please try again.")),
-      );
-    }
-  }
-
+  final List<String> _activityLevels = [
+    "Sedentary",
+    "Lightly Active",
+    "Moderately Active",
+    "Very Active",
+    "Extra Active"
+  ];
 
   @override
   Widget build(BuildContext context) {
-    double progress = (currentStep + 1) / steps.length;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        automaticallyImplyLeading: false,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
         backgroundColor: Colors.white,
-        leading: Padding(
-          padding: EdgeInsets.only(left: 28.w),
-          child: IconButton(
-            onPressed: (){
-              if (currentStep == 0) {
-                // 👇 Navigate to gender screen instead of going back to step 0
-                context.goNamed('gender');
-          } else {
-            prevStep();
-      }
-    },
-            icon: Icon(Icons.arrow_back, color: Colors.black, size: 24.sp),
-          ),
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.black, size: 28.sp),
+          onPressed: () {
+            if (_currentStep > 0) {
+              _pageController.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+            } else {
+              Navigator.pop(context);
+            }
+          },
         ),
-        title: Center(
-          child: SizedBox(
-            width: 214.w,
-            height: 17.h,
-            child: LinearProgressIndicator(
-              minHeight: 17.h,
-              borderRadius: BorderRadius.circular(10.r),
-              value: progress,
-              backgroundColor: const Color(0xFFF5F5F5),
-              valueColor: const AlwaysStoppedAnimation<Color>(themeColor),
-            ),
+        title: ClipRRect(
+          borderRadius: BorderRadius.circular(10.r),
+          child: LinearProgressIndicator(
+            value: (_currentStep + 1) / 5,
+            backgroundColor: Colors.grey[200],
+            valueColor: const AlwaysStoppedAnimation<Color>(themeColor),
+            minHeight: 8.h,
           ),
         ),
         actions: [
-          Padding(
-            padding: EdgeInsets.only(right: 22.w),
-            child: Text(
-              "${currentStep + 2}/6",
-              style: TextStyle(fontSize: 16.9.sp,fontWeight: FontWeight.bold),
+          Center(
+            child: Padding(
+              padding: EdgeInsets.only(right: 20.w),
+              child: Text("${_currentStep + 1}/5", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 16.sp)),
             ),
-          ),
+          )
         ],
       ),
-
-      // ✅ SafeArea added to prevent overlap
-      body: SafeArea(
-        child: steps[currentStep],
-      ),
-
-      // ✅ SafeArea added for bottom navigation
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(25.w),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                height: 58.h,
-                width: 170.w,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28.r),
-                  color: const Color(0xFFF5EEFF),
-                ),
-                child: TextButton(
-                  onPressed: nextStep,
-                  child: Text(
-                    "Skip",
-                    style: TextStyle(
-                      color: themeColor,
-                      fontSize: 15.4.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-              Container(
-                height: 58.h,
-                width: 180.w,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28.r),
-                  color: themeColor,
-                ),
-                child: TextButton(
-                  onPressed: () {
-                    currentStep != steps.length - 1
-                        ? nextStep()
-                        : _saveDataAndFinish();
-                  },
-                  child: Text(
-                    currentStep == steps.length - 1 ? "Finish" : "Continue",
-                    style: TextStyle(
-                      color: const Color(0xFFF5EEFF),
-                      fontSize: 15.4.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ---------------------- Step Widgets ----------------------
-
-// Lifestyle
-class Lifestyle extends StatefulWidget {
-  final Function(String)? onSelect;
-  const Lifestyle({super.key, this.onSelect});
-
-  @override
-  State<Lifestyle> createState() => _LifestyleState();
-}
-
-class _LifestyleState extends State<Lifestyle> {
-  String? selectedOption;
-
-  @override
-  Widget build(BuildContext context) {
-    return StepTemplate(
-      title: "Do You Live a Sedentary Lifestyle?",
-      subtitle: "Tell us about your daily routine.",
-      highlight: "Sedentary",
-      child: Column(
+      body: PageView(
+        controller: _pageController,
+        physics: const NeverScrollableScrollPhysics(),
+        onPageChanged: (index) => setState(() => _currentStep = index),
         children: [
-          SizedBox(height: 20.h),
-          Image.asset("assets/images/Image (18).png", height: 200.h),
-          SizedBox(height: 40.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildOption("Yes"),
-              SizedBox(width: 53.w),
-              _buildOption("No"),
-            ],
+          _buildAgeStep(),
+          _buildWeightStep(),
+          _buildHeightStep(),
+          _buildActivityStep(),
+          _buildGoalStep(),
+        ],
+      ),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 30.h),
+        child: ElevatedButton(
+          onPressed: _handleNext,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: themeColor,
+            minimumSize: Size(double.infinity, 65.h),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(35.r)),
+            elevation: 8,
           ),
+          child: Text(
+            _currentStep == 4 ? "Finish" : "Next",
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 22.sp),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _handleNext() async {
+    if (_currentStep < 4) {
+      _pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+    } else {
+      // Save everything to Hive
+      await HiveService2.setPreference('age', _selectedAge);
+      await HiveService2.setPreference('weight', _selectedWeight);
+      await HiveService2.setPreference('weightUnit', _weightUnit);
+      await HiveService2.setPreference('height', _selectedHeight);
+      await HiveService2.setPreference('heightUnit', _heightUnit);
+      await HiveService2.setPreference('activityLevel', _selectedActivity);
+      await HiveService2.setPreference('stepGoal', _selectedGoal);
+      
+      context.goNamed('apphome');
+    }
+  }
+
+  Widget _buildStepTitle(String title, String subtitle) {
+    return Column(
+      children: [
+        SizedBox(height: 20.h),
+        Text(title, style: TextStyle(fontSize: 32.sp, fontWeight: FontWeight.w900)),
+        SizedBox(height: 12.h),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 40.w),
+          child: Text(subtitle, textAlign: TextAlign.center, style: TextStyle(fontSize: 18.sp, color: Colors.grey[600], height: 1.4)),
+        ),
+        SizedBox(height: 40.h),
+      ],
+    );
+  }
+
+  Widget _buildWheelPicker({required int min, required int max, required int initial, required ValueChanged<int> onChanged, String? suffix}) {
+    return SizedBox(
+      height: 300.h,
+      child: ListWheelScrollView.useDelegate(
+        itemExtent: 80.h,
+        physics: const FixedExtentScrollPhysics(),
+        onSelectedItemChanged: (index) => onChanged(min + index),
+        childDelegate: ListWheelChildBuilderDelegate(
+          childCount: max - min + 1,
+          builder: (context, index) {
+            final value = min + index;
+            final isSelected = value == initial;
+            return Center(
+              child: Text(
+                "$value${suffix ?? ''}",
+                style: TextStyle(
+                  fontSize: isSelected ? 48.sp : 32.sp,
+                  fontWeight: isSelected ? FontWeight.w900 : FontWeight.w400,
+                  color: isSelected ? themeColor : Colors.grey[300],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUnitToggle(String unit1, String unit2, String current, ValueChanged<String> onChanged) {
+    return Container(
+      width: 160.w,
+      padding: EdgeInsets.all(4.w),
+      decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(30.r)),
+      child: Row(
+        children: [
+          _unitButton(unit1, current == unit1, () => onChanged(unit1)),
+          _unitButton(unit2, current == unit2, () => onChanged(unit2)),
         ],
       ),
     );
   }
 
-  Widget _buildOption(String label) {
-    final bool isSelected = selectedOption == label;
-    return GestureDetector(
-      onTap: () {
-        setState(() => selectedOption = label);
-        widget.onSelect?.call(label);
-      },
-      child: Container(
-        height: 103.h,
-        width: 103.w,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isSelected ? themeColor : const Color.fromRGBO(245, 238, 255, 1),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected
-                ? const Color.fromRGBO(255, 255, 255, 0.5)
-                : const Color.fromRGBO(74, 73, 75, 1),
-            fontWeight: FontWeight.bold,
-            fontSize: 20.7.sp,
+  Widget _unitButton(String label, bool isSelected, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.symmetric(vertical: 10.h),
+          decoration: BoxDecoration(
+            color: isSelected ? themeColor : Colors.transparent,
+            borderRadius: BorderRadius.circular(25.r),
+          ),
+          child: Center(
+            child: Text(label, style: TextStyle(color: isSelected ? Colors.white : Colors.grey, fontWeight: FontWeight.bold)),
           ),
         ),
       ),
     );
   }
-}
 
-// AgeStep
-class AgeStep extends StatefulWidget {
-  final Function(int)? onSelect;
-  const AgeStep({super.key, this.onSelect});
+  Widget _buildAgeStep() {
+    return Column(
+      children: [
+        _buildStepTitle("How old are you?", "This helps us calculate your personalized goal"),
+        _buildWheelPicker(min: 10, max: 100, initial: _selectedAge, onChanged: (val) => setState(() => _selectedAge = val)),
+      ],
+    );
+  }
 
-  @override
-  State<AgeStep> createState() => _AgeStepState();
-}
+  Widget _buildWeightStep() {
+    return Column(
+      children: [
+        _buildStepTitle("What is your weight?", "We use this to track your calorie burn"),
+        _buildUnitToggle("Kg", "Lbs", _weightUnit, (val) => setState(() => _weightUnit = val)),
+        SizedBox(height: 30.h),
+        _buildWheelPicker(min: 30, max: 200, initial: _selectedWeight, onChanged: (val) => setState(() => _selectedWeight = val)),
+      ],
+    );
+  }
 
-class _AgeStepState extends State<AgeStep> {
-  int age = 28;
+  Widget _buildHeightStep() {
+    return Column(
+      children: [
+        _buildStepTitle("How tall are you?", "Used for better distance accuracy"),
+        _buildUnitToggle("Cm", "In", _heightUnit, (val) => setState(() => _heightUnit = val)),
+        SizedBox(height: 30.h),
+        _buildWheelPicker(min: 100, max: 250, initial: _selectedHeight, onChanged: (val) => setState(() => _selectedHeight = val)),
+      ],
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    final List<int> ages = List.generate(63, (i) => i + 18);
-
-    return StepTemplate(
-      title: "How Old Are You?",
-      subtitle: "Share your age with us.",
-      highlight: "Old",
-      child: SizedBox(
-        height: 450.h,
-        child: CupertinoPicker(
-          scrollController: FixedExtentScrollController(initialItem: age - 18),
-          itemExtent: 70.h,
-          magnification: 1.3,
-          onSelectedItemChanged: (index) {
-            setState(() {
-              age = ages[index];
-              widget.onSelect?.call(age);
-            });
-          },
-          selectionOverlay: Container(
-            width: 120.w,
-            decoration: BoxDecoration(
-              border: Border.symmetric(
-                horizontal: BorderSide(color: themeColor, width: 1.2.w),
-              ),
-            ),
-          ),
-          children: ages.map((a) {
-            final bool isSelected = a == age;
-            return Center(
-              child: Text(
-                "$a years",
-                style: TextStyle(
-                  fontSize: isSelected ? 28.sp : 22.sp,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? themeColor : Colors.black87,
+  Widget _buildActivityStep() {
+    return Column(
+      children: [
+        _buildStepTitle("Activity Level", "How active are you normally?"),
+        Expanded(
+          child: ListView.builder(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            itemCount: _activityLevels.length,
+            itemBuilder: (context, index) {
+              final level = _activityLevels[index];
+              final isSelected = _selectedActivity == level;
+              return GestureDetector(
+                onTap: () => setState(() => _selectedActivity = level),
+                child: Container(
+                  margin: EdgeInsets.only(bottom: 16.h),
+                  padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 20.w),
+                  decoration: BoxDecoration(
+                    color: isSelected ? lightThemeColor : Colors.grey[50],
+                    borderRadius: BorderRadius.circular(20.r),
+                    border: Border.all(color: isSelected ? themeColor : Colors.grey[200]!, width: 2.w),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(level, style: TextStyle(fontSize: 18.sp, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal, color: isSelected ? themeColor : Colors.black87)),
+                      if (isSelected) const Icon(Icons.check_circle, color: themeColor),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-}
-
-// WeightStep
-class WeightStep extends StatefulWidget {
-  final Function(int, String)? onSelect;
-  const WeightStep({super.key, this.onSelect});
-
-  @override
-  State<WeightStep> createState() => _WeightStepState();
-}
-
-class _WeightStepState extends State<WeightStep> {
-  int weight = 76;
-  String selectedUnit = 'kg';
-
-  @override
-  Widget build(BuildContext context) {
-    final List<int> kgWeights = List.generate(111, (i) => i + 40);
-    final List<int> lbsWeights =
-    kgWeights.map((kg) => (kg * 2.20462).round()).toList();
-    final weights = selectedUnit == 'kg' ? kgWeights : lbsWeights;
-
-    return StepTemplate(
-      title: "What's Your Weight?",
-      subtitle: "Share your weight with us.",
-      highlight: "Weight",
-      text1: "kg",
-      text2: "lbs",
-      onUnitChanged: (unit) {
-        setState(() => selectedUnit = unit);
-        widget.onSelect?.call(weight, selectedUnit);
-      },
-      child: SizedBox(
-        height: 350.h,
-        child: CupertinoPicker(
-          scrollController: FixedExtentScrollController(initialItem: weight - 40),
-          itemExtent: 70.h,
-          magnification: 1.3,
-          onSelectedItemChanged: (index) {
-            setState(() => weight = kgWeights[index]);
-            widget.onSelect?.call(weight, selectedUnit);
-          },
-          selectionOverlay: Container(
-            decoration: BoxDecoration(
-              border: Border.symmetric(
-                horizontal: BorderSide(color: themeColor, width: 1.2.w),
-              ),
-            ),
+              );
+            },
           ),
-          children: weights.map((w) {
-            final isSelected = selectedUnit == 'kg'
-                ? w == weight
-                : w == (weight * 2.20462).round();
-            String displayText = selectedUnit == 'kg' ? "$w kg" : "$w lbs";
-            return Center(
-              child: Text(
-                displayText,
-                style: TextStyle(
-                  fontSize: isSelected ? 28.sp : 22.sp,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? themeColor : Colors.black87,
-                ),
-              ),
-            );
-          }).toList(),
         ),
-      ),
+      ],
     );
   }
-}
 
-// HeightStep
-class HeightStep extends StatefulWidget {
-  final Function(int, String)? onSelect;
-  const HeightStep({super.key, this.onSelect});
-
-  @override
-  State<HeightStep> createState() => _HeightStepState();
-}
-
-class _HeightStepState extends State<HeightStep> {
-  int height = 185;
-  String selectedUnit = 'cm';
-
-  @override
-  Widget build(BuildContext context) {
-    return StepTemplate(
-      title: "What's Your Height?",
-      subtitle: "How tall are you?",
-      highlight: "Height",
-      text1: 'cm',
-      text2: 'ft',
-      onUnitChanged: (unit) {
-        setState(() => selectedUnit = unit);
-        widget.onSelect?.call(height, selectedUnit);
-      },
-      child: SizedBox(
-        height: 350.h,
-        child: CupertinoPicker(
-          scrollController: FixedExtentScrollController(initialItem: height - 140),
-          itemExtent: 70.h,
-          magnification: 1.3,
-          onSelectedItemChanged: (index) {
-            setState(() => height = 140 + index);
-            widget.onSelect?.call(height, selectedUnit);
-          },
-          selectionOverlay: Container(
-            decoration: BoxDecoration(
-              border: Border.symmetric(
-                horizontal: BorderSide(color: themeColor, width: 1.2.w),
-              ),
-            ),
-          ),
-          children: List.generate(71, (i) {
-            final h = 140 + i;
-            final isSelected = h == height;
-            String displayText =
-            selectedUnit == 'cm' ? "$h cm" : "${_convertCmToFtIn(h)} ft";
-            return Center(
-              child: Text(
-                displayText,
-                style: TextStyle(
-                  fontSize: isSelected ? 28.sp : 22.sp,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? themeColor : Colors.black87,
-                ),
-              ),
-            );
-          }),
-        ),
-      ),
+  Widget _buildGoalStep() {
+    return Column(
+      children: [
+        _buildStepTitle("Set your goal", "How many steps do you want to hit daily?"),
+        _buildWheelPicker(min: 2000, max: 20000, initial: _selectedGoal, onChanged: (val) => setState(() => _selectedGoal = val), suffix: " steps"),
+      ],
     );
   }
-}
-
-// StepGoalStep
-class StepGoalStep extends StatefulWidget {
-  final Function(int)? onSelect;
-  const StepGoalStep({super.key, this.onSelect});
-
-  @override
-  State<StepGoalStep> createState() => _StepGoalStepState();
-}
-
-class _StepGoalStepState extends State<StepGoalStep> {
-  int steps = 6000;
-
-  @override
-  Widget build(BuildContext context) {
-    final List<int> stepGoals =
-    List.generate(((20000 - 500) ~/ 500) + 1, (i) => 500 + i * 500);
-
-    return StepTemplate(
-      title: "Set Your Step Goal",
-      subtitle: "Choose your daily step goal to stay motivated!",
-      highlight: "Step Goal",
-      child: SizedBox(
-        height: 350.h,
-        child: CupertinoPicker(
-          scrollController:
-          FixedExtentScrollController(initialItem: (steps - 4000) ~/ 500),
-          itemExtent: 70.h,
-          magnification: 1.3,
-          onSelectedItemChanged: (index) {
-            setState(() => steps = stepGoals[index]);
-            widget.onSelect?.call(steps);
-          },
-          selectionOverlay: Container(
-            decoration: BoxDecoration(
-              border: Border.symmetric(
-                horizontal: BorderSide(color: themeColor, width: 1.2.w),
-              ),
-            ),
-          ),
-          children: stepGoals.map((s) {
-            final isSelected = s == steps;
-            return Center(
-              child: Text(
-                "$s steps",
-                style: TextStyle(
-                  fontSize: isSelected ? 28.sp : 22.sp,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? themeColor : Colors.black87,
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-}
-
-// Helper function
-String _convertCmToFtIn(int cm) {
-  double totalInches = cm / 2.54;
-  int ft = totalInches ~/ 12;
-  int inch = (totalInches % 12).round();
-  return "$ft'$inch\"";
 }

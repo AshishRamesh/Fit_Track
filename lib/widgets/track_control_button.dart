@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-const themeColor = Color(0xFF661FCC);
+const themeColor = Color(0xFF03A9F4); // Flutter Light Blue
+const lightThemeColor = Color(0xFFE1F5FE);
 
 class TrackControlButton extends StatelessWidget {
   final String text;
@@ -20,8 +21,8 @@ class TrackControlButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: isPrimary ? themeColor : const Color.fromRGBO(245, 238, 255, 1),
-        foregroundColor: isPrimary ? const Color.fromRGBO(222, 199, 253, 1) : themeColor,
+        backgroundColor: isPrimary ? themeColor : lightThemeColor,
+        foregroundColor: isPrimary ? Colors.white : themeColor,
         minimumSize: Size.fromHeight(58.h), // responsive height
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26.r), // responsive radius

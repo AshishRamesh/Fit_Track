@@ -1,108 +1,78 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tarckfit/screens/steplive/track_screen.dart';
 
-const themeColor = Color(0xFF661FCC);
+const themeColor = Color(0xFF03A9F4); // Flutter Light Blue
 
-class NavBar extends StatefulWidget {
-  const NavBar({super.key});
+class CustomNavBar extends StatelessWidget {
+  final int currentIndex;
 
-  @override
-  State<NavBar> createState() => _NavBarState();
-}
+  const CustomNavBar({super.key, required this.currentIndex});
 
-class _NavBarState extends State<NavBar> {
-  int _currentIndex = 1;
+  void _onItemTapped(BuildContext context, int index) {
+    if (index == currentIndex) return;
 
-  final List<Widget> _screens = const [
-    Scaffold(
-      body: Center(
-        child: Text(
-          "Home Screen (Coming Soon 🚧)",
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-      ),
-    ),
-    TrackScreen(),
-    Scaffold(
-      body: Center(
-        child: Text(
-          "Report Screen (Coming Soon 🚧)",
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-      ),
-    ),
-    Scaffold(
-      body: Center(
-        child: Text(
-          "Account Screen (Coming Soon 🚧)",
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-      ),
-    ),
-    Scaffold(
-      body: Center(
-        child: Text(
-          "History Screen (Coming Soon 🚧)",
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-      ),
-    ),
-  ];
+    switch (index) {
+      case 0:
+        context.goNamed('apphome');
+        break;
+      case 1:
+        context.goNamed('track');
+        break;
+      case 2:
+        context.goNamed('report');
+        break;
+      case 3:
+        context.goNamed('history');
+        break;
+      case 4:
+        context.goNamed('accountpage');
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: _screens[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: themeColor,
-        unselectedItemColor: const Color.fromRGBO(192, 192, 192, 1),
+    return BottomNavigationBar(
+      type: BottomNavigationBarType.fixed,
+      currentIndex: currentIndex,
+      onTap: (index) => _onItemTapped(context, index),
+      selectedItemColor: themeColor,
+      unselectedItemColor: const Color(0xFF9E9E9E),
+      showUnselectedLabels: true,
+      selectedLabelStyle: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w600),
+      unselectedLabelStyle: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w400),
+      items: [
+        BottomNavigationBarItem(
+          icon: _buildIcon('assets/icons/home.png', 0),
+          label: 'Home',
+        ),
+        BottomNavigationBarItem(
+          icon: _buildIcon('assets/icons/track.png', 1),
+          label: 'Track',
+        ),
+        BottomNavigationBarItem(
+          icon: _buildIcon('assets/icons/report.png', 2),
+          label: 'Report',
+        ),
+        BottomNavigationBarItem(
+          icon: _buildIcon('assets/icons/history.png', 3),
+          label: 'History',
+        ),
+        BottomNavigationBarItem(
+          icon: _buildIcon('assets/icons/profile.png', 4),
+          label: 'Account',
+        ),
+      ],
+    );
+  }
 
-        selectedLabelStyle: TextStyle(
-          fontSize: 9.5.sp,
-          fontWeight: FontWeight.w400,
-          color: themeColor,
-        ),
-        unselectedLabelStyle: TextStyle(
-          fontSize: 9.5.sp,
-          fontWeight: FontWeight.w400,
-          color: const Color.fromRGBO(192, 192, 192, 1),
-        ),
-        items: [
-          BottomNavigationBarItem(
-            icon: Image.asset("assets/icons/Image (13).png", height: 21.h),
-            activeIcon: Image.asset("assets/icons/Image (13).png", height: 21.h),
-            label: "Home",
-          ),
-          BottomNavigationBarItem(
-            icon: Image.asset("assets/icons/Image (14).png", height: 21.h),
-            activeIcon: Image.asset("assets/icons/Image (14).png", height: 21.h),
-            label: "Track",
-          ),
-          BottomNavigationBarItem(
-            icon: Image.asset("assets/icons/Image (15).png", height: 21.h),
-            activeIcon: Image.asset("assets/icons/Image (15).png", height: 21.h),
-            label: "Report",
-          ),
-          BottomNavigationBarItem(
-            icon: Image.asset("assets/icons/Image (16).png", height: 21.h),
-            activeIcon: Image.asset("assets/icons/Image (16).png", height: 21.h),
-            label: "History",
-          ),
-          BottomNavigationBarItem(
-            icon: Image.asset("assets/icons/Image (17).png", height: 21.h),
-            activeIcon: Image.asset("assets/icons/Image (17).png", height: 21.h),
-            label: "Account",
-          ),
-        ],
-      ),
+  Widget _buildIcon(String assetPath, int index) {
+    return Image.asset(
+      assetPath,
+      width: 24.w,
+      height: 24.w,
+      color: currentIndex == index ? themeColor : const Color(0xFF9E9E9E),
     );
   }
 }

@@ -13,6 +13,9 @@ import '../../widgets/custom_dropdown.dart';
 import '../../providers/activity_summary.dart';
 import '../../data/activiy_hive.dart';
 
+const Color themeColor = Color(0xFF03A9F4); // Flutter Light Blue
+const Color lightThemeColor = Color(0xFFE1F5FE);
+
 class ReportPage extends ConsumerStatefulWidget {
   const ReportPage({super.key});
 
@@ -45,7 +48,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
           padding: EdgeInsets.only(left: 20.w),
           child: InkWell(
             onTap: () => GoRouter.of(context).pushNamed('apphome'),
-            child: Image.asset("assets/foot.png", height: 24.h, width: 24.w),
+            child: Image.asset("assets/icons/foot.png", height: 24.h, width: 24.w, color: themeColor),
           ),
         ),
         title: Center(
@@ -65,7 +68,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
       ),
       bottomNavigationBar: _buildBottomNavigationBar(),
       body: summaryAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CircularProgressIndicator(color: themeColor)),
         error: (e, _) => Center(child: Text("Error loading data: $e")),
         data: (summary) {
           final box = Hive.box<Activity>('activityBox');
@@ -221,8 +224,8 @@ class _ReportPageState extends ConsumerState<ReportPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset("assets/unfilled foot.png",
-                  height: 24.h, width: 24.w),
+              Image.asset("assets/icons/foot.png",
+                  height: 24.h, width: 24.w, color: themeColor),
               SizedBox(width: 6.w),
               Text(
                 "${summary.totalSteps}",
@@ -242,13 +245,13 @@ class _ReportPageState extends ConsumerState<ReportPage> {
           SizedBox(height: 12.h),
           Row(
             children: [
-              _buildStat("assets/access_time.png", Colors.orange,
+              _buildStat('assets/icons/clock.png', themeColor,
                   "${hours}h ${minutes}m", "time"),
               _verticalDivider(),
-              _buildStat("assets/flame.png", Colors.red,
+              _buildStat('assets/icons/fire.png', Colors.red,
                   (summary.totalCalories).toStringAsFixed(0), "kcal"),
               _verticalDivider(),
-              _buildStat("assets/location.png", Colors.green,
+              _buildStat('assets/icons/location.png', Colors.green,
                   summary.totalLocation.toStringAsFixed(2), "km"),
             ],
           )
@@ -335,8 +338,8 @@ class _ReportPageState extends ConsumerState<ReportPage> {
                   yValueMapper: (_ChartData data, _) => data.value,
                   pointColorMapper: (_ChartData data, index) =>
                   index == selectedBar
-                      ? const Color(0xFF7a00ff)
-                      : const Color(0xFFc297ff),
+                      ? themeColor
+                      : lightThemeColor,
                   borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(30.r),
                       topRight: Radius.circular(30.r)),
@@ -366,7 +369,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
       child: Container(
         padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 16.w),
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFF7a00ff) : Colors.transparent,
+          color: isActive ? themeColor : Colors.transparent,
           borderRadius: BorderRadius.circular(20.r),
           border: Border.all(color: Colors.grey.shade300),
         ),
@@ -386,28 +389,28 @@ class _ReportPageState extends ConsumerState<ReportPage> {
     return BottomNavigationBar(
       type: BottomNavigationBarType.fixed,
       backgroundColor: Colors.white,
-      selectedItemColor: const Color(0xFF9C5BFE),
+      selectedItemColor: themeColor,
       unselectedItemColor: Colors.grey,
       showUnselectedLabels: true,
       currentIndex: 2,
       items: [
-        _navItem('Home', 'us_home.png', 'apphome'),
-        _navItem('Track', 'track.png', '/track'),
-        _navItem('Report', 'selected_report.png', 'report'),
-        _navItem('History', 'history.png', 'history'),
-        _navItem('Account', 'account.png', 'acccountpage'),
+        _navItem('Home', 'home_icon.png', 'apphome', 0),
+        _navItem('Track', 'track.png', '/track', 1),
+        _navItem('Report', 'report.png', 'report', 2),
+        _navItem('History', 'history.png', 'history', 3),
+        _navItem('Account', 'account.png', 'acccountpage', 4),
       ],
     );
   }
 
   BottomNavigationBarItem _navItem(
-      String label, String iconPath, String route) {
+      String label, String iconPath, String route, int index) {
     return BottomNavigationBarItem(
       icon: InkWell(
         onTap: () => GoRouter.of(context).pushNamed(route),
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 6.h),
-          child: Image.asset('assets/icons/$iconPath', height: 24.h),
+          child: Image.asset('assets/icons/$iconPath', height: 24.h, color: index == 2 ? themeColor : Colors.grey),
         ),
       ),
       label: label,

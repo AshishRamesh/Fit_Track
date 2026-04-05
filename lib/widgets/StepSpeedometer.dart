@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/tracking_provider.dart'; // <-- your tracking provider
 
+const Color themeColor = Color(0xFF03A9F4); // Flutter Light Blue
+
 class StepSpeedometer extends ConsumerStatefulWidget {
   final int steps;
   final int goal;
@@ -98,7 +100,7 @@ class _StepSpeedometerState extends ConsumerState<StepSpeedometer> {
                   padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: const Color.fromRGBO(127, 39, 255, 1),
+                      color: themeColor,
                       width: 2.w,
                     ),
                     shape: BoxShape.circle,
@@ -106,12 +108,12 @@ class _StepSpeedometerState extends ConsumerState<StepSpeedometer> {
                   child: isTracking
                       ? Icon(
                     Icons.pause,
-                    color: const Color.fromRGBO(127, 39, 255, 1),
+                    color: themeColor,
                     size: 32.sp,
                   )
                       : Icon(
                     Icons.play_arrow,
-                    color: const Color.fromRGBO(127, 39, 255, 1),
+                    color: themeColor,
                     size: 32.sp,
                   ),
                 ),
@@ -149,12 +151,12 @@ class _SpeedometerPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    // Progress arc (same color always)
+    // Progress arc
     final progressPaint = Paint()
       ..shader = const LinearGradient(
         colors: [
-          Color.fromRGBO(127, 39, 255, 1),
-          Color.fromRGBO(127, 39, 255, 1),
+          themeColor,
+          themeColor,
         ],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke

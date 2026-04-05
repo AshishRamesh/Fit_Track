@@ -9,6 +9,8 @@ import '../../data/hive_service.dart';
 import '../../providers/activity_summary.dart';
 import '../../providers/tracking_provider.dart'; // ✅ your Hive activity service
 
+const Color themeColor = Color(0xFF03A9F4); // Flutter Light Blue
+
 class HomeScreen extends ConsumerStatefulWidget {
   bool isPaused = false;
   HomeScreen({super.key, this.isPaused = false});
@@ -26,7 +28,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final isTracking = ref.watch(trackingStateProvider);
 
     return Scaffold(
-      backgroundColor: const Color.fromRGBO(245, 245, 245, 1),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         leading: Padding(
@@ -35,7 +37,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onTap: () {
               GoRouter.of(context).push('/apphome');
             },
-            child: Image.asset("assets/icons/foot.png", height: 24.h, width: 24.w),
+            child: Image.asset(
+              "assets/icons/foot.png",
+              height: 24.h,
+              width: 24.w,
+              color: themeColor,
+            ),
           ),
         ),
         elevation: 0,
@@ -47,7 +54,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 'Home',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.black,
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
                   fontWeight: FontWeight.bold,
                   fontSize: 21.5.sp,
                 ),
@@ -55,7 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             PopupMenuButton(
               iconSize: 25.sp,
-              iconColor: Colors.black,
+              iconColor: Theme.of(context).iconTheme.color,
               onSelected: (value) {
                 if (value == 1) {
                   print(value);
@@ -78,17 +85,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 StepSpeedometer(
                   steps: summary.totalSteps,
                   goal: (HiveService2.getPreference('stepGoal') ?? 6000) as int,
-                  //isPaused: !isTracking,
                 ),
                 SizedBox(height: 16.h),
                 _buildSummaryCards(summary),
                 SizedBox(height: 16.h),
-                _buildYourProgress(), // ✅ dynamically switches between week & month
+                _buildYourProgress(),
               ],
             ),
           ),
         ),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CircularProgressIndicator(color: themeColor)),
         error: (e, _) => Center(child: Text("Error: $e")),
       ),
       bottomNavigationBar: _buildBottomNavigationBar(),
@@ -99,7 +105,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildSummaryCards(ActivitySummary summary) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: Row(
@@ -109,6 +115,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               'assets/icons/clock.png',
               _formatTime(summary.totalTime),
               'time',
+              color: Colors.orange, // Fixed: restore original clock color
             ),
           ),
           Expanded(
@@ -116,6 +123,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               'assets/icons/fire.png',
               (summary.totalCalories).toStringAsFixed(0),
               'kcal',
+              color: Colors.red, // Fixed: restore original fire color
               isBordered: true,
             ),
           ),
@@ -124,6 +132,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               'assets/icons/location.png',
               summary.totalLocation.toStringAsFixed(2),
               'km',
+              color: Colors.green, // Restore original location color
             ),
           ),
         ],
@@ -141,6 +150,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       String icon,
       String value,
       String label, {
+        required Color color,
         bool isBordered = false,
       }) {
     return Container(
@@ -156,7 +166,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          Image.asset(icon, height: 24.h),
+          Image.asset(icon, height: 24.h, color: color),
           SizedBox(height: 8.h),
           Text(
             value,
@@ -166,7 +176,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Text(
             label,
             style: TextStyle(
-              color: Colors.black54,
+              color: Theme.of(context).textTheme.bodySmall?.color ?? Colors.black54,
               fontSize: 15.1.sp,
               fontWeight: FontWeight.w400,
             ),
@@ -176,18 +186,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  /// ✅ Weekly or Monthly Progress
+  /// ✅ Your Progress
   Widget _buildYourProgress() {
     final stepGoal = HiveService2.getPreference('stepGoal') ?? 6000;
     final weeklySteps = HiveActivityService.getWeeklyStepTotals();
-    final monthlySteps = HiveActivityService.getMonthlyStepTotals(); // ✅ new
+    final monthlySteps = HiveActivityService.getMonthlyStepTotals();
     final data =
-    selectedPeriod == 'week' ? weeklySteps : monthlySteps; // switch logic
+    selectedPeriod == 'week' ? weeklySteps : monthlySteps;
 
     return Container(
       padding: EdgeInsets.all(13.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: Column(
@@ -198,7 +208,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: const Color.fromRGBO(236, 236, 237, 1),
+                  color: Theme.of(context).dividerColor,
                   width: 1.w,
                 ),
               ),
@@ -210,7 +220,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   'Your Progress',
                   style: TextStyle(fontSize: 17.2.sp, fontWeight: FontWeight.bold),
                 ),
-                _buildWeekDropdown(), // ✅ now toggles between week & month
+                _buildWeekDropdown(),
               ],
             ),
           ),
@@ -229,7 +239,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   day: label,
                   date: selectedPeriod == 'week'
                       ? _getDateForDay(label)
-                      : label, // show date number or day name
+                      : label,
                   progress: progress,
                   isToday: isToday,
                 );
@@ -241,7 +251,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  /// 🔹 Helper: convert weekday name to date
   String _getDateForDay(String weekday) {
     final now = DateTime.now();
     final todayWeekday = now.weekday;
@@ -253,22 +262,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   int _weekdayToInt(String weekday) {
     switch (weekday) {
-      case 'Mon':
-        return 1;
-      case 'Tue':
-        return 2;
-      case 'Wed':
-        return 3;
-      case 'Thu':
-        return 4;
-      case 'Fri':
-        return 5;
-      case 'Sat':
-        return 6;
-      case 'Sun':
-        return 7;
-      default:
-        return DateTime.now().weekday;
+      case 'Mon': return 1;
+      case 'Tue': return 2;
+      case 'Wed': return 3;
+      case 'Thu': return 4;
+      case 'Fri': return 5;
+      case 'Sat': return 6;
+      case 'Sun': return 7;
+      default: return DateTime.now().weekday;
     }
   }
 
@@ -277,7 +278,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return todayWeekday == weekday;
   }
 
-  /// ✅ Dropdown to toggle between week and month
   Widget _buildWeekDropdown() {
     return GestureDetector(
       onTap: () {
@@ -288,22 +288,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(13.r),
-          border: Border.all(color: const Color.fromRGBO(236, 236, 237, 1)),
+          border: Border.all(color: Theme.of(context).dividerColor),
         ),
         child: Row(
           children: <Widget>[
             Text(
               selectedPeriod == 'week' ? 'This Week' : 'This Month',
               style: TextStyle(
-                color: const Color.fromRGBO(91, 91, 91, 1),
+                color: Theme.of(context).textTheme.bodyLarge?.color,
                 fontSize: 12.4.sp,
                 fontWeight: FontWeight.w700,
               ),
             ),
             SizedBox(width: 6.w),
-            Icon(Icons.keyboard_arrow_down, color: Colors.black54, size: 20.sp),
+            Icon(Icons.keyboard_arrow_down, color: Theme.of(context).iconTheme.color, size: 20.sp),
           ],
         ),
       ),
@@ -318,9 +318,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }) {
     final color = Colors.grey.shade300;
     final textColor = isToday
-        ? const Color.fromRGBO(127, 39, 255, 1)
+        ? themeColor
         : const Color.fromRGBO(142, 142, 142, 1);
-    final progressColor = const Color.fromRGBO(127, 39, 255, 1);
+    final progressColor = themeColor;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 5.h),
@@ -368,63 +368,55 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildBottomNavigationBar() {
     return BottomNavigationBar(
       type: BottomNavigationBarType.fixed,
-      backgroundColor: Colors.white,
-      selectedItemColor: const Color(0xFF9C5BFE),
+      backgroundColor: Theme.of(context).bottomNavigationBarTheme.backgroundColor,
+      selectedItemColor: themeColor,
       unselectedItemColor: Colors.grey,
       showUnselectedLabels: true,
       currentIndex: 0,
       items: [
         BottomNavigationBarItem(
           icon: Padding(
-            padding: EdgeInsets.only(bottom: 6.h, top: 6.h),
-            child: Image.asset('assets/icons/home_icon.png', height: 24.h),
+            padding: EdgeInsets.symmetric(vertical: 6.h),
+            child: Image.asset('assets/icons/home_icon.png', height: 24.h, color: themeColor),
           ),
           label: 'Home',
         ),
         BottomNavigationBarItem(
           icon: Padding(
-            padding: EdgeInsets.only(bottom: 6.h, top: 6.h),
+            padding: EdgeInsets.symmetric(vertical: 6.h),
             child: InkWell(
-              onTap: () {
-                GoRouter.of(context).go("/track");
-              },
-              child: Image.asset('assets/icons/track.png', height: 24.h),
+              onTap: () => GoRouter.of(context).go("/track"),
+              child: Image.asset('assets/icons/track.png', height: 24.h, color: Colors.grey),
             ),
           ),
           label: 'Track',
         ),
         BottomNavigationBarItem(
           icon: InkWell(
-            onTap: () {
-              GoRouter.of(context).pushNamed("report");
-            },
+            onTap: () => GoRouter.of(context).pushNamed("report"),
             child: Padding(
-              padding: EdgeInsets.only(bottom: 6.h, top: 6.h),
-              child: Image.asset('assets/icons/report.png', height: 24.h),
+              padding: EdgeInsets.symmetric(vertical: 6.h),
+              child: Image.asset('assets/icons/report.png', height: 24.h, color: Colors.grey),
             ),
           ),
           label: 'Report',
         ),
         BottomNavigationBarItem(
           icon: InkWell(
-            onTap: () {
-              GoRouter.of(context).pushNamed('history');
-            },
+            onTap: () => GoRouter.of(context).pushNamed('history'),
             child: Padding(
-              padding: EdgeInsets.only(bottom: 6.h, top: 6.h),
-              child: Image.asset('assets/icons/history.png', height: 24.h),
+              padding: EdgeInsets.symmetric(vertical: 6.h),
+              child: Image.asset('assets/icons/history.png', height: 24.h, color: Colors.grey),
             ),
           ),
           label: 'History',
         ),
         BottomNavigationBarItem(
           icon: GestureDetector(
-            onTap: () {
-              GoRouter.of(context).pushNamed('acccountpage');
-            },
+            onTap: () => GoRouter.of(context).pushNamed('acccountpage'),
             child: Padding(
-              padding: EdgeInsets.only(bottom: 6.h, top: 6.h),
-              child: Image.asset('assets/icons/account.png', height: 24.h),
+              padding: EdgeInsets.symmetric(vertical: 6.h),
+              child: Image.asset('assets/icons/account.png', height: 24.h, color: Colors.grey),
             ),
           ),
           label: 'Account',

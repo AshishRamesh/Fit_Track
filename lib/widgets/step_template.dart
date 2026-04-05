@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+const Color themeColor = Color(0xFF03A9F4); // Flutter Light Blue
+const Color lightThemeColor = Color(0xFFE1F5FE);
+
 class StepTemplate extends StatefulWidget {
   final String title;
   final String? highlight;
@@ -38,7 +41,6 @@ class _StepTemplateState extends State<StepTemplate> {
 
   @override
   Widget build(BuildContext context) {
-    const themeColor = Color(0xFF7F27FF);
     return Padding(
       padding: EdgeInsets.all(16.w),
       child: Column(
@@ -108,7 +110,7 @@ class _StepTemplateState extends State<StepTemplate> {
                         fontWeight: FontWeight.bold,
                         fontSize: (isSelected1 ? 17.2 : 16.1).sp,
                         color: isSelected1
-                            ? const Color(0xFFE8DAFD)
+                            ? Colors.white
                             : const Color(0xFF4C4B4C),
                       ),
                     ),
@@ -144,7 +146,7 @@ class _StepTemplateState extends State<StepTemplate> {
                         fontWeight: FontWeight.bold,
                         fontSize: (isSelected2 ? 17.2 : 16.1).sp,
                         color: isSelected2
-                            ? const Color(0xFFE8DAFD)
+                            ? Colors.white
                             : const Color(0xFF4C4B4C),
                       ),
                     ),
@@ -173,7 +175,7 @@ class _StepTemplateState extends State<StepTemplate> {
       TextSpan(
         text: widget.highlight!,
         style: TextStyle(
-          color: const Color(0xFF7F27FF),
+          color: themeColor,
           fontWeight: FontWeight.bold,
           fontSize: 30.4.sp,
         ),

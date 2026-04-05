@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tarckfit/screens/onboarding/password.dart';
 
+const Color themeColor = Color(0xFF03A9F4); // Flutter Light Blue
+
 class Screen20 extends StatefulWidget {
   const Screen20({super.key});
 
@@ -23,7 +25,7 @@ class _Screen20State extends State<Screen20> {
 
   void startCountdown() {
     Future.delayed(const Duration(seconds: 1), () {
-      if (secondsRemaining > 0) {
+      if (mounted && secondsRemaining > 0) {
         setState(() {
           secondsRemaining--;
         });
@@ -48,7 +50,7 @@ class _Screen20State extends State<Screen20> {
           decoration: InputDecoration(
             counterText: '',
             filled: true,
-            fillColor: Colors.grey[200],
+            fillColor: Theme.of(context).brightness == Brightness.dark ? Colors.grey[800] : Colors.grey[200],
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
               borderSide: BorderSide.none,
@@ -56,7 +58,7 @@ class _Screen20State extends State<Screen20> {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.r),
               borderSide:
-              BorderSide(color: const Color(0xFF7F27FF), width: 4.w),
+              BorderSide(color: themeColor, width: 4.w),
             ),
           ),
           onChanged: (value) {
@@ -89,9 +91,7 @@ class _Screen20State extends State<Screen20> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         leading: IconButton(
           onPressed: () {
             Navigator.pop(context);
@@ -99,8 +99,8 @@ class _Screen20State extends State<Screen20> {
           icon: Icon(Icons.arrow_back, size: 24.sp),
         ),
       ),
-      body: SafeArea( // ✅ Added SafeArea here
-        maintainBottomViewPadding: true, // keeps layout spacing identical
+      body: SafeArea(
+        maintainBottomViewPadding: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -120,11 +120,7 @@ class _Screen20State extends State<Screen20> {
                           ),
                         ),
                         SizedBox(width: 10.w),
-                        Image.asset(
-                          "assets/lock.png",
-                          height: 30.h,
-                          width: 30.w,
-                        ),
+                        Icon(Icons.lock_outline, size: 30.sp, color: themeColor),
                       ],
                     ),
                   ),
@@ -170,7 +166,7 @@ class _Screen20State extends State<Screen20> {
                     style: GoogleFonts.inter(
                       fontSize: 17.sp,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF7F27FF),
+                      color: themeColor,
                     ),
                   ),
                   Text(
@@ -189,7 +185,7 @@ class _Screen20State extends State<Screen20> {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   fixedSize: Size(342.w, 48.h),
-                  backgroundColor: const Color(0xFF7F27FF),
+                  backgroundColor: themeColor,
                   foregroundColor: Colors.white,
                 ),
                 onPressed: secondsRemaining == 0
@@ -211,20 +207,6 @@ class _Screen20State extends State<Screen20> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-// ✅ Dummy next page for testing navigation
-class NextPage extends StatelessWidget {
-  const NextPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Text("✅ OTP Verified! Welcome Next Page"),
       ),
     );
   }

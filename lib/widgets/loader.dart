@@ -54,9 +54,9 @@ class _ArcPainter extends CustomPainter {
     final gradient = SweepGradient(
       colors: [
         Colors.white,
-        const Color(0xFFB084F9),
-        const Color(0xFF7B3DE8),
-        const Color(0xFF7B3DE8),
+        const Color(0xFFE1F5FE), // Light blue
+        const Color(0xFF03A9F4), // Flutter blue
+        const Color(0xFF03A9F4),
         Colors.white,
       ],
     );

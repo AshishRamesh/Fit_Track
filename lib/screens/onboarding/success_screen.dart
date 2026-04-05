@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+const Color themeColor = Color(0xFF03A9F4); // Flutter Light Blue
+
 class SuccessScreen extends StatelessWidget {
   const SuccessScreen({super.key});
 
@@ -16,32 +18,33 @@ class SuccessScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  ClipOval(
-                    child: Image.asset(
-                      'assets/Image.png',
-                      width: 100.w, // ✅ responsive width
-                      height: 100.w, // ✅ responsive height
-                      fit: BoxFit.cover,
+                  Container(
+                    width: 120.w,
+                    height: 120.w,
+                    decoration: const BoxDecoration(
+                      color: themeColor,
+                      shape: BoxShape.circle,
                     ),
+                    child: Icon(Icons.check, size: 80.sp, color: Colors.white),
                   ),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 30.h),
 
                   Text(
                     "You're All Set!",
                     style: TextStyle(
-                      fontSize: 24.sp, // ✅ responsive font
+                      fontSize: 28.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 12.h),
 
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    padding: EdgeInsets.symmetric(horizontal: 40.w),
                     child: Text(
-                      "Your password has been successfully updated.",
+                      "Your account has been successfully created and you're ready to start your journey.",
                       style: TextStyle(
-                        fontSize: 14.sp, // ✅ responsive font
-                        color: Colors.grey,
+                        fontSize: 16.sp,
+                        color: Colors.grey[600],
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -52,26 +55,27 @@ class SuccessScreen extends StatelessWidget {
 
             // Bottom button
             Padding(
-              padding: EdgeInsets.all(16.w),
+              padding: EdgeInsets.all(24.w),
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF8A2BE2), // Purple
+                    backgroundColor: themeColor,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30.r), // ✅ responsive radius
+                      borderRadius: BorderRadius.circular(35.r),
                     ),
-                    padding: EdgeInsets.symmetric(vertical: 15.h), // ✅ responsive padding
+                    padding: EdgeInsets.symmetric(vertical: 18.h),
+                    elevation: 5,
                   ),
                   onPressed: () {
-                    GoRouter.of(context).pushNamed("signin");
+                    context.goNamed("apphome");
                   },
                   child: Text(
                     "Go to Homepage",
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
-                      fontSize: 16.sp, // ✅ responsive font
+                      fontSize: 18.sp,
                     ),
                   ),
                 ),

@@ -6,6 +6,9 @@ import 'package:tarckfit/screens/account/water_tracker_settings.dart';
 import 'package:tarckfit/widgets/droplet.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+const Color themeColor = Color(0xFF03A9F4); // Flutter Light Blue
+const Color lightThemeColor = Color(0xFFE1F5FE);
+
 class Screen47 extends StatefulWidget {
   const Screen47({super.key});
 
@@ -41,16 +44,18 @@ class _Screen47State extends State<Screen47> {
   @override
   Widget build(BuildContext context) {
     double percentage = (currentIntake / dailyGoal) * 100;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: const Color(0xffF5F5F5),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xffF5F5F5),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         leading: InkWell(
             onTap: () {
               GoRouter.of(context).pushNamed('acccountpage');
             },
-            child: Icon(Icons.arrow_back, color: Colors.black, size: 24.sp)),
+            child: Icon(Icons.arrow_back, size: 24.sp)),
         title: Text(
           "Water Tracker",
           style: GoogleFonts.inter(fontSize: 22.sp, fontWeight: FontWeight.w700),
@@ -58,14 +63,10 @@ class _Screen47State extends State<Screen47> {
         centerTitle: true,
         actions: [
           Padding(
-            padding: EdgeInsets.only(right: 27.w),
-            child: InkWell(
-              child: Image.asset(
-                "assets/icons/settings.png",
-                height: 25.h,
-                width: 25.w,
-              ),
-              onTap: () {
+            padding: EdgeInsets.only(right: 20.w),
+            child: IconButton(
+              icon: Icon(Icons.settings_outlined, size: 25.sp),
+              onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => Screen49()),
@@ -75,54 +76,46 @@ class _Screen47State extends State<Screen47> {
           ),
         ],
       ),
-      body: Padding(
-        padding: EdgeInsets.only(top: 12.h, left: 24.w, right: 19.w),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
         child: Column(
           children: [
             Container(
-              height: 458.h,
+              padding: EdgeInsets.symmetric(vertical: 30.h),
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDark ? Theme.of(context).cardColor : Colors.white,
                 borderRadius: BorderRadius.circular(16.r),
               ),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  SizedBox(height: 25.h),
                   TearDropFill(fillPercent: percentage / 100, scale: 1.4),
+                  SizedBox(height: 20.h),
                   Text("${percentage.toStringAsFixed(0)}%",
                       style: GoogleFonts.inter(
-                          fontSize: 27.5.sp, fontWeight: FontWeight.w600)),
-                  SizedBox(height: 15.h),
+                          fontSize: 32.sp, fontWeight: FontWeight.w800, color: themeColor)),
+                  SizedBox(height: 8.h),
                   Text("${currentIntake.toInt()} / ${dailyGoal.toInt()} ml",
-                      style: GoogleFonts.inter(fontSize: 15.7.sp)),
-                  SizedBox(height: 15.h),
+                      style: GoogleFonts.inter(fontSize: 18.sp, fontWeight: FontWeight.w500)),
+                  SizedBox(height: 25.h),
                   SizedBox(
-                    height: 50.h,
-                    width: 160.w,
+                    height: 55.h,
+                    width: 180.w,
                     child: ElevatedButton(
                       onPressed: startDrinking,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: isDrinking
-                            ? const Color(0xffF5F5F5)
-                            : const Color(0xff7F27FF),
+                        backgroundColor: isDrinking ? lightThemeColor : themeColor,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(22.r),
-                          side: isDrinking
-                              ? const BorderSide(
-                              color: Color(0xff7F27FF), width: 2)
-                              : BorderSide.none,
+                          borderRadius: BorderRadius.circular(28.r),
+                          side: isDrinking ? const BorderSide(color: themeColor, width: 2) : BorderSide.none,
                         ),
+                        elevation: isDrinking ? 0 : 4,
                       ),
                       child: Text(
                         isDrinking ? "Drinking..." : "Drink",
                         style: GoogleFonts.inter(
-                          fontSize: 13.5.sp,
-                          color: isDrinking
-                              ? const Color(0xff7F27FF)
-                              : const Color(0xffD9BFFE),
+                          fontSize: 16.sp,
+                          color: isDrinking ? themeColor : Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -131,13 +124,13 @@ class _Screen47State extends State<Screen47> {
                 ],
               ),
             ),
-            SizedBox(height: 18.h),
+            SizedBox(height: 20.h),
             Container(
               height: 280.h,
               width: double.infinity,
               padding: EdgeInsets.all(16.w),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDark ? Theme.of(context).cardColor : Colors.white,
                 borderRadius: BorderRadius.circular(16.r),
               ),
               child: LayoutBuilder(
@@ -150,7 +143,11 @@ class _Screen47State extends State<Screen47> {
                     children: [
                       Column(
                         children: [
-                          SizedBox(height: 50.h),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text("Weekly Statistics", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp)),
+                          ),
+                          SizedBox(height: 30.h),
                           SizedBox(
                             height: chartHeight,
                             child: BarChart(
@@ -219,13 +216,13 @@ class _Screen47State extends State<Screen47> {
                                     barRods: [
                                       BarChartRodData(
                                         toY: val,
-                                        width: 30.w,
+                                        width: 25.w,
                                         color: touchedIndex == i
-                                            ? const Color(0xff7F27FF)
-                                            : const Color(0xffc297ff),
+                                            ? themeColor
+                                            : themeColor.withOpacity(0.4),
                                         borderRadius: BorderRadius.only(
-                                          topLeft: Radius.circular(12.r),
-                                          topRight: Radius.circular(12.r),
+                                          topLeft: Radius.circular(8.r),
+                                          topRight: Radius.circular(8.r),
                                         ),
                                       ),
                                     ],
@@ -244,28 +241,25 @@ class _Screen47State extends State<Screen47> {
                           bottom: (values[touchedIndex!] / 4000 * chartHeight),
                           child: Container(
                             padding: EdgeInsets.all(6.w),
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              color: const Color(0xff7F27FF),
+                              color: themeColor,
                             ),
                             child: Container(
-                              height: 45.h,
+                              height: 40.h,
                               width: 35.w,
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: Colors.white,
                               ),
                               child: Center(
-                                child: Padding(
-                                  padding: EdgeInsets.only(top: 2.h),
-                                  child: Text(
-                                    "${values[touchedIndex!].toInt()}\nml",
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 9.5.sp,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xff7F27FF),
-                                    ),
+                                child: Text(
+                                  "${values[touchedIndex!].toInt()}\nml",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 9.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: themeColor,
                                   ),
                                 ),
                               ),

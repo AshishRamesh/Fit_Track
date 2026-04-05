@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tarckfit/widgets/template.dart';
 
-const themeColor = Color(0xFF661FCC);
+const themeColor = Color(0xFF03A9F4); // Flutter Light Blue
 
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
@@ -30,7 +30,7 @@ class _SignUpPageState extends State<SignInPage> {
       style: TextStyle(
         color: themeColor,
         fontWeight: FontWeight.w700,
-        fontSize: 15.8.sp, // ✅ responsive font
+        fontSize: 15.8.sp,
       ),
       isSeparated: true,
       buttontext: 'Sign in',
